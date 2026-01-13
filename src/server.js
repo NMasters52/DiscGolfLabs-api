@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import { connectDB } from "./db.js";
 
 dotenv.config();
 
@@ -17,6 +18,8 @@ app.use(
 app.get("/health", (req, res) => {
   res.json({ ok: true });
 });
+
+connectDB();
 
 const PORT = process.env.PORT || 8000;
 
