@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./db.js";
+import meRoutes from "./routes/me.js";
 
 dotenv.config();
 
@@ -14,6 +15,8 @@ app.use(
     origin: ["http://localhost:5173"],
   })
 );
+
+app.use("/api", meRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ ok: true });
