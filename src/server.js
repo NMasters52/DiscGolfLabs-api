@@ -1,8 +1,9 @@
+import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import { connectDB } from "./db.js";
 import meRoutes from "./routes/me.js";
+import checkOutRoutes from "./routes/checkout.js";
 
 dotenv.config();
 
@@ -17,6 +18,8 @@ app.use(
 );
 
 app.use("/api", meRoutes);
+
+app.use("/api", checkOutRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ ok: true });
