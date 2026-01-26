@@ -8,6 +8,9 @@ const userSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    email: String,
+    name: String,
+    stripeCustomerId: String,
   },
   {
     timestamps: true,
