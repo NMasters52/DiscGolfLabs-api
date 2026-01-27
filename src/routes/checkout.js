@@ -9,8 +9,7 @@ const router = express.Router();
 
 router.post("/checkout", requireAuth, async (req, res) => {
   try {
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY); // Move here
-
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const { clerkUserId } = req.auth;
     const { courseSlug } = req.body;
 
@@ -21,10 +20,28 @@ router.post("/checkout", requireAuth, async (req, res) => {
       return res.status(404).json({ error: "Course not found" });
     }
 
+    let stripeCustomerId = user.stripeCustomerId;
+
+    if (!stripeCustomerId) {
+      const customer = await stripe.customers.create({
+        email: user.email,
+        metadata: {
+          userId: user._id.toString(),
+          clerkUserId: clerkUserId,
+        },
+      });
+      stripeCustomerId = customer.id;
+
+      await User.updateOne(
+        { _id: user._id },
+        { stripeCustomerId: customer.id }
+      );
+    }
+
     const session = await stripe.checkout.sessions.create({
+      customer: stripeCustomerId,
       mode: "payment",
       payment_method_types: ["card"],
-      customer_email: user.email,
       line_items: [
         {
           price: course.stripePriceId,
