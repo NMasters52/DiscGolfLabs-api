@@ -1,13 +1,15 @@
-import dotenv from "dotenv";
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { connectDB } from "./db.js";
+import webhookRoutes from "./routes/webhook.js";
 import meRoutes from "./routes/me.js";
 import checkOutRoutes from "./routes/checkout.js";
 
-dotenv.config();
-
 const app = express();
+
+// Webhook MUST come before express.json()
+app.use("/api", webhookRoutes);
 
 app.use(express.json());
 
@@ -18,7 +20,6 @@ app.use(
 );
 
 app.use("/api", meRoutes);
-
 app.use("/api", checkOutRoutes);
 
 app.get("/health", (req, res) => {
