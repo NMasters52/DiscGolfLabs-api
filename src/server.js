@@ -5,6 +5,8 @@ import { connectDB } from "./db.js";
 import webhookRoutes from "./routes/webhook.js";
 import meRoutes from "./routes/me.js";
 import checkOutRoutes from "./routes/checkout.js";
+import enrollmentRoutes from "./routes/enrollment.js";
+import coursesRoutes from "./routes/courses.js";
 
 const app = express();
 
@@ -21,6 +23,8 @@ app.use(
 
 app.use("/api", meRoutes);
 app.use("/api", checkOutRoutes);
+app.use("/api", enrollmentRoutes);
+app.use("/api", coursesRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ ok: true });
