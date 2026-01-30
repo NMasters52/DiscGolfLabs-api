@@ -9,7 +9,7 @@ router.get("/courses/:slug", async (req, res) => {
 
   try {
     const course = await Course.findOne({ slug }).select(
-      "title slug description priceInCents days"
+      "title slug description priceInCents days",
     );
 
     if (!course) {
@@ -24,6 +24,7 @@ router.get("/courses/:slug", async (req, res) => {
     }));
 
     return res.status(200).json({
+      _id: course._id,
       title: course.title,
       slug: course.slug,
       description: course.description,
