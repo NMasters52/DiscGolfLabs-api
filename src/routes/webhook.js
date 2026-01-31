@@ -6,7 +6,7 @@ import { Enrollment } from "../models/Enrollment.js";
 const router = express.Router();
 
 router.post(
-  "/webhooks/stripe",
+  "/",
   express.raw({ type: "application/json" }), // Stripe needs raw body
   async (req, res) => {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -14,19 +14,17 @@ router.post(
 
     let event;
 
-    // Verify the webhook is actually from Stripe
     try {
       event = stripe.webhooks.constructEvent(
         req.body,
         sig,
-        process.env.STRIPE_WEBHOOK_SECRET
+        process.env.STRIPE_WEBHOOK_SECRET,
       );
     } catch (err) {
       console.error("Webhook signature verification failed:", err.message);
       return res.status(400).send(`Webhook Error: ${err.message}`);
     }
 
-    // Handle the event
     if (event.type === "checkout.session.completed") {
       const session = event.data.object;
       const { userId, courseId } = session.metadata;
@@ -45,13 +43,13 @@ router.post(
           status: "active",
         });
         console.log(
-          `Enrollment created for user ${userId}, course ${courseId}`
+          `Enrollment created for user ${userId}, course ${courseId}`,
         );
       }
     }
 
     res.json({ received: true });
-  }
+  },
 );
 
 export default router;

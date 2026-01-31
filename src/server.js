@@ -10,15 +10,14 @@ import coursesRoutes from "./routes/courses.js";
 
 const app = express();
 
-// Webhook MUST come before express.json()
-app.use("/api", webhookRoutes);
+app.use("/api/webhooks/stripe", webhookRoutes);
 
 app.use(express.json());
 
 app.use(
   cors({
     origin: ["http://localhost:5173"],
-  })
+  }),
 );
 
 app.use("/api", meRoutes);
