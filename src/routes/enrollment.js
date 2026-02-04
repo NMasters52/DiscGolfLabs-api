@@ -2,9 +2,11 @@ import express from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { User } from "../models/User.js";
 import { Enrollment } from "../models/Enrollment.js";
+import { completeDayController } from "../controllers/enrollmentController.js";
 
 const router = express.Router();
 
+//checks if user is enrolled in the course
 router.get("/enrollments/check/:courseId", requireAuth, async (req, res) => {
   const { clerkUserId } = req.auth;
   const { courseId } = req.params;
@@ -37,5 +39,8 @@ router.get("/enrollments/check/:courseId", requireAuth, async (req, res) => {
     return res.status(500).json({ error: "Server error" });
   }
 });
+
+//when user clicks complete day in a lesson this will incirment the models currentDay: by 1
+router.patch("/:courseId/complete-day", requireAuth, completeDayController);
 
 export default router;
