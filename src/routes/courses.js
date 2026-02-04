@@ -3,7 +3,6 @@ import { Course } from "../models/Course.js";
 
 const router = express.Router();
 
-// Public course info (for sales page)
 router.get("/courses/:slug", async (req, res) => {
   const { slug } = req.params;
 

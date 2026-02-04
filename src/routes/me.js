@@ -11,10 +11,8 @@ router.get("/me", requireAuth, async (req, res) => {
 
     const { clerkUserId } = req.auth;
 
-    // Fetch full user data from Clerk
     const clerkUser = await clerkClient.users.getUser(clerkUserId);
 
-    // Find or create user, and sync Clerk data
     const user = await User.findOneAndUpdate(
       { clerkUserId },
       {
@@ -24,7 +22,7 @@ router.get("/me", requireAuth, async (req, res) => {
           `${clerkUser.firstName || ""} ${clerkUser.lastName || ""}`.trim() ||
           null,
       },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
 
     res.json({
