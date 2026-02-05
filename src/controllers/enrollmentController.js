@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Enrollment from "../models/Enrollment.js";
+import { Enrollment } from "../models/Enrollment.js";
 
 export async function completeDayController(req, res) {
   try {
@@ -13,6 +13,12 @@ export async function completeDayController(req, res) {
 
     const courseObjectId = new mongoose.Types.ObjectId(courseId);
 
+    console.log("COMPLETE DAY ATTEMPT", {
+      userId,
+      courseId,
+      day,
+    });
+
     const enrollment = await Enrollment.findOneAndUpdate(
       {
         user: userId,
@@ -25,6 +31,8 @@ export async function completeDayController(req, res) {
       },
       { new: true },
     );
+
+    console.log("UPDATED ENROLLMENT", enrollment);
 
     if (!enrollment) {
       return res.status(400).json({

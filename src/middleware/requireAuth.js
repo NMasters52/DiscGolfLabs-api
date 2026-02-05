@@ -1,4 +1,5 @@
 import { verifyToken } from "@clerk/clerk-sdk-node";
+import { User } from "../models/User.js";
 
 export async function requireAuth(req, res, next) {
   try {
@@ -14,9 +15,12 @@ export async function requireAuth(req, res, next) {
       secretKey: process.env.CLERK_SECRET_KEY,
     });
 
+    let user = await User.findOne({ clerkUserId: payload.sub });
+
     req.auth = {
       clerkUserId: payload.sub,
     };
+    req.user = user;
     next();
   } catch (err) {
     console.error("Auth error: ", err);
