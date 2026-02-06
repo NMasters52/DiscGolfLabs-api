@@ -8,25 +8,34 @@ const gameSessionSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+
+    gameSlug: {
+      type: String,
+      required: true,
+      index: true,
+    },
+
     course: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Course",
-      required: true,
+      index: true,
     },
-    dayNumber: { type: Number, required: true },
+
+    dayNumber: Number,
+
     durationSeconds: Number,
+
     totalPutts: Number,
+
     maxDistanceFt: Number,
+
     madeByDistance: {
-      10: { type: Number, default: 0 },
-      15: { type: Number, default: 0 },
-      20: { type: Number, default: 0 },
-      25: { type: Number, default: 0 },
-      30: { type: Number, default: 0 },
-      35: { type: Number, default: 0 },
+      type: Map,
+      of: Number,
+      default: {},
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const GameSession = mongoose.model("GameSession", gameSessionSchema);
