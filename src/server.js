@@ -7,6 +7,7 @@ import meRoutes from "./routes/me.js";
 import checkOutRoutes from "./routes/checkout.js";
 import enrollmentRoutes from "./routes/enrollment.js";
 import coursesRoutes from "./routes/courses.js";
+import puttingGameRoutes from "./routes/puttingGame.js";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use("/api", meRoutes);
 app.use("/api", checkOutRoutes);
 app.use("/api", enrollmentRoutes);
 app.use("/api", coursesRoutes);
+app.use("/api", puttingGameRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ ok: true });
