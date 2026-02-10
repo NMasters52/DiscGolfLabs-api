@@ -25,17 +25,30 @@ const gameSessionSchema = new mongoose.Schema(
 
     durationSeconds: Number,
 
-    totalPutts: Number,
+    totalPutts: {
+      type: Number,
+      required: true,
+    },
 
-    maxDistanceFt: Number,
+    maxDistanceFt: {
+      type: Number,
+      required: true,
+      min: 10,
+      max: 35,
+    },
 
     madeByDistance: {
       type: Map,
-      of: Number,
+      of: {
+        made: Number,
+        attempted: Number,
+      },
       default: {},
     },
   },
   { timestamps: true },
 );
+
+gameSessionSchema.index({ user: 1, course: 1, createdAt: 1 });
 
 export const GameSession = mongoose.model("GameSession", gameSessionSchema);
