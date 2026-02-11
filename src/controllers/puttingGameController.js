@@ -1,5 +1,6 @@
 import { GameSession } from "../models/GameSessionPuttingCourse.js";
 
+//POST to make game session
 export async function createGameSession(req, res) {
   const { gameSlug } = req.params;
 
@@ -55,10 +56,11 @@ export async function createGameSession(req, res) {
 //GET endpoint to retrieve sessions
 export async function getGameSessions(req, res) {
   const { courseId } = req.query;
+  const { gameSlug } = req.params;
 
   const query = {
     user: req.user._id,
-    gameSlug: "putting-course",
+    gameSlug,
   };
 
   if (courseId) {
@@ -88,7 +90,7 @@ export async function getGameSessions(req, res) {
       };
     }
 
-    // Calculate overall session stats
+    // Calculate overall session stats on the backend
     const totalMade = Object.values(madeByDistance).reduce(
       (sum, s) => sum + s.made,
       0,
