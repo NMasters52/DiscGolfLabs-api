@@ -1,4 +1,5 @@
 import { GameSession } from "../models/GameSessionPuttingCourse.js";
+import mongoose from "mongoose";
 
 //POST to make game session
 export async function createGameSession(req, res) {
@@ -13,7 +14,7 @@ export async function createGameSession(req, res) {
     madeByDistance,
   } = req.body;
 
-  if (!totalPutts || !maxDistanceFt || !madeByDistance) {
+  if (!courseId || !totalPutts || !maxDistanceFt || !madeByDistance) {
     return res.status(400).json({ error: "Missing required fields" });
   }
 
@@ -64,7 +65,7 @@ export async function getGameSessions(req, res) {
   };
 
   if (courseId) {
-    query.course = courseId;
+    query.course = new mongoose.Types.ObjectId(courseId);
   }
 
   const sessions = await GameSession.find(query).sort({ createdAt: 1 }).lean();
