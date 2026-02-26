@@ -3,6 +3,28 @@ import { Course } from "../models/Course.js";
 
 const router = express.Router();
 
+router.get("/courses", async (req, res) => {
+  try {
+    const courses = await Course.find({}).select(
+      "title slug description priceInCents days",
+    );
+
+    const publicCourses = courses.map((course) => ({
+      _id: course._id,
+      title: course.title,
+      slug: course.slug,
+      description: course.description,
+      priceInCents: course.priceInCents,
+      totalDays: course.days?.length ?? 0,
+    }));
+
+    return res.status(200).json(publicCourses);
+  } catch (err) {
+    console.error("Courses fetch error:", err);
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
 router.get("/courses/:slug", async (req, res) => {
   const { slug } = req.params;
 
