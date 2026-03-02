@@ -121,3 +121,251 @@ export async function getGameSessions(req, res) {
 
   res.json(sessionsWithStats);
 }
+
+//GET endpoint to retrieve aggregated stats
+export async function getGameStats(req, res) {
+  try {
+    const userId = req.user._id;
+    const days = parseInt(req.query.days) || 30;
+
+    // Calculate time windows for sliding window comparison
+    const now = new Date();
+    const currentPeriodStart = new Date(now);
+    currentPeriodStart.setDate(currentPeriodStart.getDate() - days);
+
+    const previousPeriodStart = new Date(currentPeriodStart);
+    previousPeriodStart.setDate(previousPeriodStart.getDate() - days);
+
+    // Query sessions for current period
+    const currentSessions = await GameSession.find({
+      user: userId,
+      createdAt: { $gte: currentPeriodStart },
+    }).lean();
+
+    // Query sessions for previous period (sliding window)
+    const previousSessions = await GameSession.find({
+      user: userId,
+      createdAt: {
+        $gte: previousPeriodStart,
+        $lt: currentPeriodStart,
+      },
+    }).lean();
+
+    // Query all sessions for streak calculation
+    const allSessions = await GameSession.find({
+      user: userId,
+    })
+      .sort({ createdAt: 1 })
+      .lean();
+
+    // Calculate stats for a set of sessions
+    const calculatePeriodStats = (sessions) => {
+      if (sessions.length === 0) {
+        return {
+          makeRate: 0,
+          sessions: 0,
+        };
+      }
+
+      let totalMade = 0;
+      let totalAttempted = 0;
+
+      sessions.forEach((session) => {
+        const madeByDistance =
+          session.madeByDistance instanceof Map
+            ? Object.fromEntries(session.madeByDistance)
+            : session.madeByDistance;
+
+        Object.values(madeByDistance).forEach((stats) => {
+          totalMade += stats.made;
+          totalAttempted += stats.attempted;
+        });
+      });
+
+      return {
+        makeRate:
+          totalAttempted > 0
+            ? parseFloat(((totalMade / totalAttempted) * 100).toFixed(1))
+            : 0,
+        sessions: sessions.length,
+      };
+    };
+
+    const currentStats = calculatePeriodStats(currentSessions);
+    const previousStats = calculatePeriodStats(previousSessions);
+
+    // Calculate comparison change
+    const changePercentage =
+      previousStats.makeRate > 0
+        ? parseFloat(
+            (
+              ((currentStats.makeRate - previousStats.makeRate) /
+                previousStats.makeRate) *
+              100
+            ).toFixed(1),
+          )
+        : 0;
+
+    // Calculate overall stats for current period
+    let totalPuttsMade = 0;
+    let totalPuttsAttempted = 0;
+    let totalDuration = 0;
+    const distanceAggregation = {};
+
+    currentSessions.forEach((session) => {
+      const madeByDistance =
+        session.madeByDistance instanceof Map
+          ? Object.fromEntries(session.madeByDistance)
+          : session.madeByDistance;
+
+      Object.entries(madeByDistance).forEach(([distance, stats]) => {
+        if (!distanceAggregation[distance]) {
+          distanceAggregation[distance] = { made: 0, attempted: 0 };
+        }
+        distanceAggregation[distance].made += stats.made;
+        distanceAggregation[distance].attempted += stats.attempted;
+        totalPuttsMade += stats.made;
+        totalPuttsAttempted += stats.attempted;
+      });
+
+      if (session.durationSeconds) {
+        totalDuration += session.durationSeconds;
+      }
+    });
+
+    // Build distance breakdown array
+    const distanceBreakdown = Object.entries(distanceAggregation)
+      .map(([distance, stats]) => ({
+        distance: parseInt(distance),
+        made: stats.made,
+        attempted: stats.attempted,
+        percentage:
+          stats.attempted > 0
+            ? parseFloat(((stats.made / stats.attempted) * 100).toFixed(1))
+            : 0,
+      }))
+      .sort((a, b) => a.distance - b.distance);
+
+    // Calculate highlights
+    const bestDistance = distanceBreakdown.reduce(
+      (best, current) =>
+        current.percentage > best.percentage ? current : best,
+      distanceBreakdown[0] || { distance: 0, percentage: 0 },
+    );
+
+    const weakestDistance = distanceBreakdown.reduce(
+      (worst, current) =>
+        current.percentage < worst.percentage ? current : worst,
+      distanceBreakdown[0] || { distance: 0, percentage: 0 },
+    );
+
+    // Find best session
+    const bestSession = currentSessions.reduce((best, session) => {
+      const madeByDistance =
+        session.madeByDistance instanceof Map
+          ? Object.fromEntries(session.madeByDistance)
+          : session.madeByDistance;
+
+      const totalMade = Object.values(madeByDistance).reduce(
+        (sum, s) => sum + s.made,
+        0,
+      );
+      const totalAttempted = Object.values(madeByDistance).reduce(
+        (sum, s) => sum + s.attempted,
+        0,
+      );
+      const makeRate =
+        totalAttempted > 0 ? (totalMade / totalAttempted) * 100 : 0;
+
+      if (!best || makeRate > best.makeRate) {
+        return {
+          date: session.createdAt.toISOString().split("T")[0],
+          makeRate: parseFloat(makeRate.toFixed(1)),
+          maxDistance: session.maxDistanceFt,
+        };
+      }
+      return best;
+    }, null);
+
+    // Calculate streaks
+    const uniqueDates = [
+      ...new Set(
+        allSessions.map((s) => {
+          const date = new Date(s.createdAt);
+          return new Date(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate(),
+          ).getTime();
+        }),
+      ),
+    ].sort((a, b) => b - a);
+
+    let currentStreak = 0;
+    let longestStreak = 0;
+    let tempStreak = 0;
+
+    const oneDay = 24 * 60 * 60 * 1000;
+
+    for (let i = 0; i < uniqueDates.length; i++) {
+      if (i === 0) {
+        tempStreak = 1;
+        currentStreak = 1;
+      } else {
+        const diff = uniqueDates[i - 1] - uniqueDates[i];
+        if (diff === oneDay) {
+          tempStreak++;
+        } else {
+          longestStreak = Math.max(longestStreak, tempStreak);
+          tempStreak = 1;
+        }
+      }
+      longestStreak = Math.max(longestStreak, tempStreak);
+    }
+
+    const lastPracticeDate =
+      allSessions.length > 0
+        ? allSessions[allSessions.length - 1].createdAt
+            .toISOString()
+            .split("T")[0]
+        : null;
+
+    res.json({
+      overall: {
+        makeRate: currentStats.makeRate,
+        totalPuttsMade,
+        totalPuttsAttempted,
+        sessionCount: currentSessions.length,
+        avgSessionDuration:
+          currentSessions.length > 0
+            ? Math.round(totalDuration / currentSessions.length)
+            : 0,
+      },
+      comparison: {
+        currentPeriod: {
+          makeRate: currentStats.makeRate,
+          sessions: currentStats.sessions,
+        },
+        previousPeriod: {
+          makeRate: previousStats.makeRate,
+          sessions: previousStats.sessions,
+        },
+        changePercentage,
+      },
+      distanceBreakdown,
+      highlights: {
+        bestDistance,
+        weakestDistance,
+        bestSession,
+      },
+      streaks: {
+        currentStreak,
+        longestStreak,
+        lastPracticeDate,
+      },
+    });
+  } catch (err) {
+    console.error("get-game-stats error", err);
+    res.status(500).json({ error: "Server error" });
+  }
+}
