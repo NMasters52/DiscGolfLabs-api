@@ -2,6 +2,7 @@ import express from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { User } from "../models/User.js";
 import { Enrollment } from "../models/Enrollment.js";
+import { Course } from "../models/Course.js";
 import { completeDayController } from "../controllers/enrollmentController.js";
 
 const router = express.Router();
@@ -23,7 +24,7 @@ router.get("/enrollments/check/:courseId", requireAuth, async (req, res) => {
       user: user._id,
       course: courseId,
       status: "active",
-    });
+    }).populate("course", "days");
 
     if (!enrollment) {
       return res.status(200).json({ enrolled: false });
@@ -32,6 +33,7 @@ router.get("/enrollments/check/:courseId", requireAuth, async (req, res) => {
     return res.status(200).json({
       enrolled: true,
       currentDay: enrollment.currentDay,
+      totalDays: enrollment.course?.days?.length || 0,
       enrolledAt: enrollment.createdAt,
     });
   } catch (err) {
