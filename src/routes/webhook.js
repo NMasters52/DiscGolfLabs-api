@@ -41,6 +41,7 @@ router.post(
           course: courseId,
           stripePaymentIntentId: session.payment_intent,
           status: "active",
+          purchaseType: "lifetime",
         });
         console.log(
           `Enrollment created for user ${userId}, course ${courseId}`,
