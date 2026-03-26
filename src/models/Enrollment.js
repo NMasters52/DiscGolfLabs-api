@@ -20,9 +20,14 @@ const enrollmentSchema = new mongoose.Schema(
       enum: ["active", "refunded"],
       default: "active",
     },
+    purchaseType: {
+      type: String,
+      enum: ["lifetime", "subscription"],
+      default: "lifetime",
+    },
     currentDay: { type: Number, default: 1 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const Enrollment = mongoose.model("Enrollment", enrollmentSchema);
