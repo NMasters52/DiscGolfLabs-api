@@ -35,6 +35,7 @@ router.get("/enrollments/check/:courseId", requireAuth, async (req, res) => {
       currentDay: enrollment.currentDay,
       totalDays: enrollment.course?.days?.length || 0,
       enrolledAt: enrollment.createdAt,
+      purchaseType: enrollment.purchaseType,
     });
   } catch (err) {
     console.error("Enrollment check error:", err);
