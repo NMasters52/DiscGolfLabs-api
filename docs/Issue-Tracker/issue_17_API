@@ -1,0 +1,106 @@
+# Plan — API Ticket #17: Research `/api/stats` period metadata
+
+## Context
+
+API issue **#17** ("Research authoritative stats-period metadata for `/api/stats`") is a **research/design ticket**, not a code change. Its job is to produce a _documented contract recommendation_ so the frontend (issue #34) can later display the exact date range behind the 7/30/90-day Make Rate values. #34 explicitly defers exact dates until this backend research lands and does **not** block on it.
+
+**Problem found in the current code** (`src/controllers/puttingGameController.js`, `getGameStats`, lines 126–371):
+
+- `days = parseInt(req.query.days) || 30` (line 129) — **no validation**: negatives, floats, huge values pass through; missing/`0`/non-numeric silently → 30.
+- Window math (lines 131–137) uses `setDate(getDate() - days)` to compute a lower bound that is **instant-aligned** (same wall-clock time-of-day as `now`, `days` local-days earlier) — _not_ midnight-aligned calendar days.
+- Current-period query (lines 140–143) is `{ user, createdAt: { $gte: start } }` with **no upper bound at all** — the real current contract is `[start, ∞)`. It is effectively capped at "now" in production only because sessions are created in real time; that's an environmental accident, not an enforced bound, so future-dated sessions would leak in.
+- **Timezone is inconsistent**: window uses server-local time; `bestSession.date`/`lastPracticeDate` use `toISOString()` (UTC); streak bucketing uses local getters. Three conventions in one function.
+- The response carries no period metadata at all, so clients cannot show authoritative dates.
+- The API repo has **zero test infrastructure** (no runner, no `test` script, no test files).
+
+**Intended outcome:** one authoritative contract document that resolves the ticket's acceptance criteria and hands a clear spec to whoever implements the follow-up.
+
+## Scope (per user decision)
+
+**Single deliverable: create `DiscGolfLabs-api/docs/stats-period-contract.md`.** Nothing else in this pass — no `docs/routes.md` edit, no filing of the follow-up issue, no comment or status change on #17. The user handles those separately.
+
+The contract is **decided** on two points and **left open** on one:
+
+### Decided
+
+- **Timezone = UTC calendar days.** Establish window boundaries at UTC midnight; serialize as ISO-8601 UTC (`Z`). Rationale: `createdAt` is already stored as a UTC instant; deterministic regardless of server host; `toISOString()` is already the repo's serialization convention. Tradeoff (late US-evening sessions may bucket into the next UTC day) is accepted; the `User` model has no timezone field, so player-local would require a schema change and is noted as a _future_ option only.
+- **`period` metadata shape + inclusivity + off-by-one verdict + backward-compat** (details below).
+
+### Open (flagged unresolved in the doc, per user)
+
+- **`days` input policy.** Present recommendation **bounded integer `[1, 365]`** (default 30; `400 { error: string }` for non-integer, `≤0`, `>365`, non-numeric) vs alternative **strict allowlist `{7, 30, 90}`**. Mark explicitly as _unresolved — product decision required before the implementation issue is picked up._
+
+## Recommended contract (to be documented in the file)
+
+**Add a top-level `period` object** (window metadata governs `overall`, `distanceBreakdown`, `highlights`, and `comparison.currentPeriod`, so it is top-level, not nested under `overall`), and add `start`/`end` to `comparison.previousPeriod` for symmetry. Worked example for **`days=30` requested on 2026-08-12 UTC** (dates verified against the algorithm below):
+
+```jsonc
+{
+  "period": {
+    "days": 30,
+    "start": "2026-07-14T00:00:00.000Z", // inclusive, UTC midnight  (= today − (days−1))
+    "end": "2026-08-13T00:00:00.000Z", // EXCLUSIVE (= today + 1 day);
+    //   last inclusive calendar day = end − 1 day (Aug 12)
+  },
+  "comparison": {
+    "currentPeriod": { "makeRate": 62.3, "sessions": 14 },
+    "previousPeriod": {
+      "makeRate": 58.1,
+      "sessions": 12,
+      "start": "2026-06-14T00:00:00.000Z",
+      "end": "2026-07-14T00:00:00.000Z",
+    }, // previous.end === current.start
+    "changePercentage": 7.2,
+  },
+  // overall, distanceBreakdown, highlights, streaks — unchanged shape.
+  // comparison.changePercentage (controller lines 198–207) is window-agnostic and unchanged.
+}
+```
+
+The window above covers Jul 14, 15, …, Aug 12 = **30 inclusive UTC calendar days ending today**.
+
+**Window algorithm (replaces lines 131–137)** — UTC-midnight-aligned, half-open `[start, end)`:
+
+- `todayUTC` = `now` truncated to UTC midnight
+- `start` = `todayUTC − (days − 1)` days (inclusive lower bound) — note `(days − 1)`, **not** `days`, so the window includes today and totals exactly N days
+- `end` = `todayUTC + 1 day` (exclusive upper bound) → also adds the currently-missing `$lt` to the current-period query (`createdAt ∈ [start, end)`)
+- previous window = `[start − days, start)` — adjacent, non-overlapping, and `previous.end === current.start`
+
+`days=7` on 2026-08-12 UTC therefore covers **Aug 6–12 = 7 inclusive calendar days** (start = Aug 6, end-exclusive = Aug 13), matching the "Last 7 days" label.
+
+**Off-by-one verdict (acceptance criterion #6):** the _recommended_ version has **no off-by-one** — `(days − 1)` plus an exclusive `end` yields exactly N inclusive UTC calendar days, and `previous.end === current.start` makes the comparison windows cleanly adjacent. The _current_ code does not admit a clean off-by-one verdict because its window is unbounded above (`[start, ∞)`); the real defect is a **semantic mismatch** — an instant-aligned, unbounded-above lower bound vs. the calendar-days notion the UI label implies. The recommended version resolves that by defining a proper half-open `[start, end)`.
+
+**Backward compatibility (criterion #7):** adding `period` is purely additive → safe (no existing field renamed or removed). The rolling→calendar switch shifts the live 30-day `overall.makeRate` slightly on cutover — a value change, not a contract break. Blast radius today is minimal: the frontend sends no `days` param (`app/api/games.js:39-53`) and only the 30-day default is live; #34's period switching is unbuilt. This is the right moment to lock the contract. The shift must be called out in the future implementation issue's release note.
+
+## What goes in `docs/stats-period-contract.md` (mapped to #17's acceptance criteria)
+
+1. **Current behavior trace** (criterion #1) — the instant-aligned lower bound, the **unbounded** current query (`[start, ∞)`), the previous-period `$gte/$lt`, the inconsistent TZ, and `days` parsing, with file:line citations.
+2. **Recommended contract** (criteria #2, #3, #4) — the `period` shape above; inclusive start / exclusive end (half-open `[start, end)`); UTC-midnight boundaries + ISO-8601 serialization; the `{ error: string }` 400 envelope reused from existing controllers.
+3. **`days` input policy** (criterion #5) — bounded `[1,365]` recommendation vs `{7,30,90}` allowlist. **Explicitly annotated: research-complete / final selection deferred to product owner (unresolved).**
+4. **Off-by-one analysis** (criterion #6) — the verdict above: no count error in the recommended version; current code is unbounded above so the issue is semantic mismatch, not off-by-one.
+5. **Backward-compat assessment** (criterion #7) — additive `period` key + the one-time makeRate value shift.
+6. **Tests required to lock the contract** (criterion #8) —
+   - **Extract the date math as a pure function** `computePeriodWindows(days, now) → { current:{start,end}, previous:{start,end} }` and unit-test it exhaustively with **no DB** (this is where off-by-ones live): `days=7/30/90/1/365`, midnight truncation, `(days−1)` subtraction, half-open edges, `previous.end === current.start` adjacency.
+   - Harness for the **query-boundary** tests only: `node:test` (built-in, ESM-native) + `supertest` + `mongodb-memory-server` — reserved for behavior that genuinely depends on Mongo (`$lt` future-session exclusion, inclusivity at exact instants, zero-session shape, backward-compat response shape). Advisory for the implementer — no tests written in this pass.
+7. **Follow-up implementation issue** (criterion #9) — _describe_ it (not filed this pass per user scope): title "Implement period metadata + calendar-day window for GET /api/stats"; scope = (a) add `period` + `comparison.previousPeriod.start/end`, (b) switch window math to UTC calendar days, (c) implement `days` validation + 400, (d) add `$lt: end` to the current query, (e) extract + test `computePeriodWindows`, (f) stand up the test harness. **Also recommend a dedicated `{ user: 1, createdAt: 1 }` index** — the existing compound `{ user, course, createdAt }` (`GameSessionPuttingCourse.js:52`) cannot serve the `{ user, createdAt }` stats query efficiently (the unconstrained `course` sits in the middle).
+8. **Frontend non-blocking confirmation** (criterion #10) — yes; #34 ships "Last N days" labels and defers exact dates; it does not depend on this doc.
+9. **Scope fence** (out of scope — recommend separate issues): (a) `requireAuth` sets `req.user = null` when no `User` doc exists → `getGameStats` throws → 500 (`middleware/requireAuth.js:23`); (b) streak bucketing uses server-local getters with a strict `=== oneDay` test that DST will break (`puttingGameController.js:291–324`). `period` does **not** govern streaks.
+
+## Critical files (reference only — not modified in this pass)
+
+- `DiscGolfLabs-api/src/controllers/puttingGameController.js` — `getGameStats` (lines 126–371): the trace source and where future code lands.
+- `DiscGolfLabs-api/src/models/GameSessionPuttingCourse.js` — `createdAt` (via `{ timestamps: true }`); compound index `{ user, course, createdAt }` (line 52).
+- `DiscGolfLabs-api/src/middleware/requireAuth.js` — null-user latent bug (line 23).
+- `DiscGolfLabs-api/src/models/User.js` — confirms **no timezone field** (locks the UTC decision).
+- `DiscGolfLabs-api/docs/routes.md`, `backend-patterns.md` — existing doc conventions/format to match.
+
+## Validation (does this plan work?)
+
+- **Contract is internally consistent:** half-open `[start, end)` with `previous.end === current.start` makes the comparison windows adjacent and non-overlapping; UTC-midnight alignment removes the local/UTC inconsistency; the `days=30` and `days=7` worked examples both follow `start = today − (days−1)`, `end = today + 1` and yield exactly N inclusive days (date math re-verified).
+- **Backward compatible:** the only response-shape change is an added key; no existing field is renamed or removed. The makeRate shift is a value change confined to the one live client.
+- **Feasibility of the doc itself is high:** all claims verified against the code (controller read firsthand; three Explore agents + one Plan agent + one critical-review agent cross-checked). The one open item (`days` policy) is a genuine product fork, correctly surfaced rather than guessed.
+- **Residual risk (implementation-time, not blocking this doc):** the makeRate cutover shift and the test-harness lift (no infra today) belong to the follow-up issue and are named in the doc so they aren't lost.
+
+## Verification of the deliverable
+
+After writing the doc, confirm it satisfies #17 by checking each of the 10 acceptance criteria is addressed (the mapping above — note #5 is intentionally "decision-deferred"), that every code citation matches the actual file:line, that both worked examples satisfy `start = today − (days−1)` / `end = today + 1`, and that the `days` policy is clearly marked **unresolved**. Read-through only — no code to run, no tests (this pass produces a Markdown spec only).
