@@ -67,3 +67,9 @@ Admin access is granted when `req.user.email` matches an email in `ADMIN_EMAILS`
 - `GET /api/waitlist/count`
 - `GET /health`
 - `POST /api/webhooks/stripe`
+
+## To document
+
+- Key handling for JWT verification (which Clerk SDK call, where keys live).
+- Failure responses (401 vs 403) and their shapes.
+- How `models/User.js` records relate to Clerk identities.

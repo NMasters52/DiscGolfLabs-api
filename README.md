@@ -36,7 +36,7 @@ See [docs/ENV.md](docs/ENV.md) for required environment variables.
 
 - [API Reference](docs/API_REFERENCE.md)
 - [Data Models](docs/DATA_MODELS.md)
-- [Authentication](docs/AUTH.md)
+- [Authentication](docs/auth.md)
 - [Environment Variables](docs/ENV.md)
 
 ## Project Structure
