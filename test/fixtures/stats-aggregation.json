@@ -1,0 +1,733 @@
+{
+  "now": "2026-08-12T16:00:00.000Z",
+  "description": "Review dataset only. Resolve symbolic keys to test ObjectIds and freeze Date before HTTP requests. Seed only isolated temporary MongoDB. Expectations exclude all-history streaks.",
+  "sessions": [
+    {
+      "id": "S1",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 1,
+      "createdAt": "2026-08-12T10:00:00.000Z",
+      "durationSeconds": 600,
+      "totalPutts": 35,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 5,
+          "attempted": 5
+        },
+        "15": {
+          "made": 4,
+          "attempted": 5
+        },
+        "20": {
+          "made": 4,
+          "attempted": 5
+        },
+        "25": {
+          "made": 3,
+          "attempted": 5
+        },
+        "30": {
+          "made": 5,
+          "attempted": 10
+        },
+        "35": {
+          "made": 3,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 2,
+      "createdAt": "2026-08-11T11:00:00.000Z",
+      "durationSeconds": 900,
+      "totalPutts": 45,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 5,
+          "attempted": 5
+        },
+        "15": {
+          "made": 4,
+          "attempted": 5
+        },
+        "20": {
+          "made": 5,
+          "attempted": 10
+        },
+        "25": {
+          "made": 3,
+          "attempted": 5
+        },
+        "30": {
+          "made": 6,
+          "attempted": 10
+        },
+        "35": {
+          "made": 5,
+          "attempted": 10
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 3,
+      "createdAt": "2026-08-09T12:00:00.000Z",
+      "durationSeconds": 720,
+      "totalPutts": 30,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 5,
+          "attempted": 5
+        },
+        "15": {
+          "made": 5,
+          "attempted": 5
+        },
+        "20": {
+          "made": 4,
+          "attempted": 5
+        },
+        "25": {
+          "made": 4,
+          "attempted": 5
+        },
+        "30": {
+          "made": 4,
+          "attempted": 5
+        },
+        "35": {
+          "made": 4,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 4,
+      "createdAt": "2026-08-07T13:00:00.000Z",
+      "durationSeconds": 840,
+      "totalPutts": 45,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 4,
+          "attempted": 5
+        },
+        "15": {
+          "made": 3,
+          "attempted": 5
+        },
+        "20": {
+          "made": 5,
+          "attempted": 10
+        },
+        "25": {
+          "made": 5,
+          "attempted": 10
+        },
+        "30": {
+          "made": 3,
+          "attempted": 5
+        },
+        "35": {
+          "made": 5,
+          "attempted": 10
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 5,
+      "createdAt": "2026-08-06T14:00:00.000Z",
+      "durationSeconds": 90,
+      "totalPutts": 5,
+      "maxDistanceFt": 10,
+      "madeByDistance": {
+        "10": {
+          "made": 1,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "S6",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 6,
+      "createdAt": "2026-08-03T10:00:00.000Z",
+      "durationSeconds": 780,
+      "totalPutts": 40,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 4,
+          "attempted": 5
+        },
+        "15": {
+          "made": 4,
+          "attempted": 5
+        },
+        "20": {
+          "made": 3,
+          "attempted": 5
+        },
+        "25": {
+          "made": 5,
+          "attempted": 10
+        },
+        "30": {
+          "made": 5,
+          "attempted": 10
+        },
+        "35": {
+          "made": 3,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "S7",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 7,
+      "createdAt": "2026-07-30T11:00:00.000Z",
+      "durationSeconds": 300,
+      "totalPutts": 15,
+      "maxDistanceFt": 20,
+      "madeByDistance": {
+        "10": {
+          "made": 5,
+          "attempted": 5
+        },
+        "15": {
+          "made": 4,
+          "attempted": 5
+        },
+        "20": {
+          "made": 2,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "S8",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 8,
+      "createdAt": "2026-07-14T12:00:00.000Z",
+      "durationSeconds": 660,
+      "totalPutts": 30,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 5,
+          "attempted": 5
+        },
+        "15": {
+          "made": 5,
+          "attempted": 5
+        },
+        "20": {
+          "made": 5,
+          "attempted": 5
+        },
+        "25": {
+          "made": 5,
+          "attempted": 5
+        },
+        "30": {
+          "made": 4,
+          "attempted": 5
+        },
+        "35": {
+          "made": 4,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "S9",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 9,
+      "createdAt": "2026-07-01T13:00:00.000Z",
+      "durationSeconds": 900,
+      "totalPutts": 50,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 4,
+          "attempted": 5
+        },
+        "15": {
+          "made": 5,
+          "attempted": 10
+        },
+        "20": {
+          "made": 3,
+          "attempted": 5
+        },
+        "25": {
+          "made": 6,
+          "attempted": 15
+        },
+        "30": {
+          "made": 5,
+          "attempted": 10
+        },
+        "35": {
+          "made": 3,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "S10",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 10,
+      "createdAt": "2026-05-15T14:00:00.000Z",
+      "durationSeconds": 810,
+      "totalPutts": 45,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 3,
+          "attempted": 5
+        },
+        "15": {
+          "made": 5,
+          "attempted": 10
+        },
+        "20": {
+          "made": 5,
+          "attempted": 10
+        },
+        "25": {
+          "made": 3,
+          "attempted": 5
+        },
+        "30": {
+          "made": 5,
+          "attempted": 10
+        },
+        "35": {
+          "made": 3,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 11,
+      "createdAt": "2026-05-01T11:00:00.000Z",
+      "durationSeconds": 750,
+      "totalPutts": 40,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 4,
+          "attempted": 5
+        },
+        "15": {
+          "made": 3,
+          "attempted": 5
+        },
+        "20": {
+          "made": 5,
+          "attempted": 10
+        },
+        "25": {
+          "made": 3,
+          "attempted": 5
+        },
+        "30": {
+          "made": 5,
+          "attempted": 10
+        },
+        "35": {
+          "made": 3,
+          "attempted": 5
+        }
+      }
+    },
+    {
+      "id": "P2",
+      "userKey": "player",
+      "courseKey": "practice-course",
+      "gameSlug": "putting-course",
+      "dayNumber": 12,
+      "createdAt": "2026-02-14T12:00:00.000Z",
+      "durationSeconds": 870,
+      "totalPutts": 50,
+      "maxDistanceFt": 35,
+      "madeByDistance": {
+        "10": {
+          "made": 3,
+          "attempted": 5
+        },
+        "15": {
+          "made": 5,
+          "attempted": 10
+        },
+        "20": {
+          "made": 6,
+          "attempted": 15
+        },
+        "25": {
+          "made": 3,
+          "attempted": 5
+        },
+        "30": {
+          "made": 5,
+          "attempted": 10
+        },
+        "35": {
+          "made": 3,
+          "attempted": 5
+        }
+      }
+    }
+  ],
+  "expected": {
+    "7": {
+      "currentSessionIds": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "previousSessionIds": [
+        "S6",
+        "S7"
+      ],
+      "arithmetic": {
+        "totalDurationSeconds": 3150,
+        "previousMade": 35,
+        "previousAttempted": 55
+      },
+      "response": {
+        "period": {
+          "days": 7,
+          "start": "2026-08-06T00:00:00.000Z",
+          "end": "2026-08-13T00:00:00.000Z"
+        },
+        "overall": {
+          "makeRate": 65.0,
+          "totalPuttsMade": 104,
+          "totalPuttsAttempted": 160,
+          "sessionCount": 5,
+          "avgSessionDuration": 630
+        },
+        "comparison": {
+          "currentPeriod": {
+            "makeRate": 65.0,
+            "sessions": 5
+          },
+          "previousPeriod": {
+            "start": "2026-07-30T00:00:00.000Z",
+            "end": "2026-08-06T00:00:00.000Z",
+            "makeRate": 63.6,
+            "sessions": 2
+          },
+          "changePercentage": 2.2
+        },
+        "distanceBreakdown": [
+          {
+            "distance": 10,
+            "made": 20,
+            "attempted": 25,
+            "percentage": 80.0
+          },
+          {
+            "distance": 15,
+            "made": 16,
+            "attempted": 20,
+            "percentage": 80.0
+          },
+          {
+            "distance": 20,
+            "made": 18,
+            "attempted": 30,
+            "percentage": 60.0
+          },
+          {
+            "distance": 25,
+            "made": 15,
+            "attempted": 25,
+            "percentage": 60.0
+          },
+          {
+            "distance": 30,
+            "made": 18,
+            "attempted": 30,
+            "percentage": 60.0
+          },
+          {
+            "distance": 35,
+            "made": 17,
+            "attempted": 30,
+            "percentage": 56.7
+          }
+        ],
+        "highlights": {
+          "bestDistance": {
+            "distance": 10,
+            "made": 20,
+            "attempted": 25,
+            "percentage": 80.0
+          },
+          "weakestDistance": {
+            "distance": 35,
+            "made": 17,
+            "attempted": 30,
+            "percentage": 56.7
+          },
+          "bestSession": {
+            "date": "2026-08-09",
+            "makeRate": 86.7,
+            "maxDistance": 35
+          }
+        }
+      }
+    },
+    "30": {
+      "currentSessionIds": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "previousSessionIds": [
+        "S9"
+      ],
+      "arithmetic": {
+        "totalDurationSeconds": 4890,
+        "previousMade": 26,
+        "previousAttempted": 50
+      },
+      "response": {
+        "period": {
+          "days": 30,
+          "start": "2026-07-14T00:00:00.000Z",
+          "end": "2026-08-13T00:00:00.000Z"
+        },
+        "overall": {
+          "makeRate": 68.2,
+          "totalPuttsMade": 167,
+          "totalPuttsAttempted": 245,
+          "sessionCount": 8,
+          "avgSessionDuration": 611
+        },
+        "comparison": {
+          "currentPeriod": {
+            "makeRate": 68.2,
+            "sessions": 8
+          },
+          "previousPeriod": {
+            "start": "2026-06-14T00:00:00.000Z",
+            "end": "2026-07-14T00:00:00.000Z",
+            "makeRate": 52.0,
+            "sessions": 1
+          },
+          "changePercentage": 31.2
+        },
+        "distanceBreakdown": [
+          {
+            "distance": 10,
+            "made": 34,
+            "attempted": 40,
+            "percentage": 85.0
+          },
+          {
+            "distance": 15,
+            "made": 29,
+            "attempted": 35,
+            "percentage": 82.9
+          },
+          {
+            "distance": 20,
+            "made": 28,
+            "attempted": 45,
+            "percentage": 62.2
+          },
+          {
+            "distance": 25,
+            "made": 25,
+            "attempted": 40,
+            "percentage": 62.5
+          },
+          {
+            "distance": 30,
+            "made": 27,
+            "attempted": 45,
+            "percentage": 60.0
+          },
+          {
+            "distance": 35,
+            "made": 24,
+            "attempted": 40,
+            "percentage": 60.0
+          }
+        ],
+        "highlights": {
+          "bestDistance": {
+            "distance": 10,
+            "made": 34,
+            "attempted": 40,
+            "percentage": 85.0
+          },
+          "weakestDistance": {
+            "distance": 30,
+            "made": 27,
+            "attempted": 45,
+            "percentage": 60.0
+          },
+          "bestSession": {
+            "date": "2026-07-14",
+            "makeRate": 93.3,
+            "maxDistance": 35
+          }
+        }
+      }
+    },
+    "90": {
+      "currentSessionIds": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10"
+      ],
+      "previousSessionIds": [
+        "P1",
+        "P2"
+      ],
+      "arithmetic": {
+        "totalDurationSeconds": 6600,
+        "previousMade": 48,
+        "previousAttempted": 90
+      },
+      "response": {
+        "period": {
+          "days": 90,
+          "start": "2026-05-15T00:00:00.000Z",
+          "end": "2026-08-13T00:00:00.000Z"
+        },
+        "overall": {
+          "makeRate": 63.8,
+          "totalPuttsMade": 217,
+          "totalPuttsAttempted": 340,
+          "sessionCount": 10,
+          "avgSessionDuration": 660
+        },
+        "comparison": {
+          "currentPeriod": {
+            "makeRate": 63.8,
+            "sessions": 10
+          },
+          "previousPeriod": {
+            "start": "2026-02-14T00:00:00.000Z",
+            "end": "2026-05-15T00:00:00.000Z",
+            "makeRate": 53.3,
+            "sessions": 2
+          },
+          "changePercentage": 19.7
+        },
+        "distanceBreakdown": [
+          {
+            "distance": 10,
+            "made": 41,
+            "attempted": 50,
+            "percentage": 82.0
+          },
+          {
+            "distance": 15,
+            "made": 39,
+            "attempted": 55,
+            "percentage": 70.9
+          },
+          {
+            "distance": 20,
+            "made": 36,
+            "attempted": 60,
+            "percentage": 60.0
+          },
+          {
+            "distance": 25,
+            "made": 34,
+            "attempted": 60,
+            "percentage": 56.7
+          },
+          {
+            "distance": 30,
+            "made": 37,
+            "attempted": 65,
+            "percentage": 56.9
+          },
+          {
+            "distance": 35,
+            "made": 30,
+            "attempted": 50,
+            "percentage": 60.0
+          }
+        ],
+        "highlights": {
+          "bestDistance": {
+            "distance": 10,
+            "made": 41,
+            "attempted": 50,
+            "percentage": 82.0
+          },
+          "weakestDistance": {
+            "distance": 25,
+            "made": 34,
+            "attempted": 60,
+            "percentage": 56.7
+          },
+          "bestSession": {
+            "date": "2026-07-14",
+            "makeRate": 93.3,
+            "maxDistance": 35
+          }
+        }
+      }
+    }
+  }
+}

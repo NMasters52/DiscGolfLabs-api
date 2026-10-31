@@ -50,5 +50,6 @@ const gameSessionSchema = new mongoose.Schema(
 );
 
 gameSessionSchema.index({ user: 1, course: 1, createdAt: 1 });
+gameSessionSchema.index({ user: 1, createdAt: 1 });
 
 export const GameSession = mongoose.model("GameSession", gameSessionSchema);

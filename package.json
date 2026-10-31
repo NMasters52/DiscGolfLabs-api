@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "seed": "node scripts/seedCourse.js"
+    "seed": "node scripts/seedCourse.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@clerk/clerk-sdk-node": "^4.13.23",
@@ -16,6 +17,8 @@
     "stripe": "^20.2.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "mongodb-memory-server": "^11.3.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.3.1"
   }
 }
