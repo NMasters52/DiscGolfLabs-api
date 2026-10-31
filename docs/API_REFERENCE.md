@@ -233,48 +233,115 @@ Get user's game sessions.
 
 ### GET /stats
 
-Get aggregated putting game statistics.
+Get aggregated putting statistics for the authenticated user. Mounted at `/api/stats`.
 
 **Auth:** Required
 
-| Query Param | Type   | Description                  |
-| ----------- | ------ | ---------------------------- |
-| days        | number | Period in days (default: 30) |
+`days` accepts a whole integer from 1 through 365 and defaults to 30 only when omitted. The UI offers 7, 30, and 90 days. Invalid or repeated values return 400.
+
+Windows use UTC calendar days, include today, include `start`, and exclude `end`. The previous period has the same length and ends at the current start. Streaks use all session history.
 
 **Response 200**
 
+Example for a 30-day request on August 12, 2026 UTC. Period metrics match the reviewed fixture; streak values illustrate the separate all-history fields.
+
 ```json
 {
+  "period": {
+    "days": 30,
+    "start": "2026-07-14T00:00:00.000Z",
+    "end": "2026-08-13T00:00:00.000Z"
+  },
   "overall": {
-    "makeRate": 72.5,
-    "totalPuttsMade": 145,
-    "totalPuttsAttempted": 200,
-    "sessionCount": 5,
-    "avgSessionDuration": 180
+    "makeRate": 68.2,
+    "totalPuttsMade": 167,
+    "totalPuttsAttempted": 245,
+    "sessionCount": 8,
+    "avgSessionDuration": 611
   },
   "comparison": {
-    "currentPeriod": { "makeRate": 72.5, "sessions": 5 },
-    "previousPeriod": { "makeRate": 65.0, "sessions": 4 },
-    "changePercentage": 11.5
+    "currentPeriod": {
+      "makeRate": 68.2,
+      "sessions": 8
+    },
+    "previousPeriod": {
+      "start": "2026-06-14T00:00:00.000Z",
+      "end": "2026-07-14T00:00:00.000Z",
+      "makeRate": 52.0,
+      "sessions": 1
+    },
+    "changePercentage": 31.2
   },
   "distanceBreakdown": [
-    { "distance": 10, "made": 30, "attempted": 35, "percentage": 85.7 },
-    { "distance": 15, "made": 25, "attempted": 35, "percentage": 71.4 }
+    {
+      "distance": 10,
+      "made": 34,
+      "attempted": 40,
+      "percentage": 85.0
+    },
+    {
+      "distance": 15,
+      "made": 29,
+      "attempted": 35,
+      "percentage": 82.9
+    },
+    {
+      "distance": 20,
+      "made": 28,
+      "attempted": 45,
+      "percentage": 62.2
+    },
+    {
+      "distance": 25,
+      "made": 25,
+      "attempted": 40,
+      "percentage": 62.5
+    },
+    {
+      "distance": 30,
+      "made": 27,
+      "attempted": 45,
+      "percentage": 60.0
+    },
+    {
+      "distance": 35,
+      "made": 24,
+      "attempted": 40,
+      "percentage": 60.0
+    }
   ],
   "highlights": {
-    "bestDistance": { "distance": 10, "percentage": 85.7 },
-    "weakestDistance": { "distance": 20, "percentage": 60.0 },
-    "bestSession": { "date": "2025-01-15", "makeRate": 85.0, "maxDistance": 25 }
+    "bestDistance": {
+      "distance": 10,
+      "made": 34,
+      "attempted": 40,
+      "percentage": 85.0
+    },
+    "weakestDistance": {
+      "distance": 30,
+      "made": 27,
+      "attempted": 45,
+      "percentage": 60.0
+    },
+    "bestSession": {
+      "date": "2026-07-14",
+      "makeRate": 93.3,
+      "maxDistance": 35
+    }
   },
   "streaks": {
-    "currentStreak": 3,
-    "longestStreak": 7,
-    "lastPracticeDate": "2025-01-15"
+    "currentStreak": 1,
+    "longestStreak": 2,
+    "lastPracticeDate": "2026-08-12"
   }
 }
 ```
 
-**Errors:** `500` server error
+Make rate is total makes divided by total attempts, rounded to one decimal. `changePercentage` is the relative change between rounded period rates, rounded to one decimal; it is zero when the previous rate is zero. `avgSessionDuration` is total recorded seconds divided by the session count, rounded to whole seconds. Sessions without duration still count in that denominator.
+
+An empty current period retains metadata and comparison fields. Overall metrics are zero, `distanceBreakdown` is `[]`, `bestSession` is `null`, and both `bestDistance` and `weakestDistance` are `{ "distance": 0, "percentage": 0 }`. Previous-period metrics and all-history streaks may still be populated.
+
+**Errors:** `400 { "error": "days must be an integer from 1 through 365" }` for invalid `days`; `500 { "error": "Server error" }` for server errors.
 
 ---
 
@@ -352,3 +419,12 @@ Health check endpoint.
 ```json
 { "ok": true }
 ```
+
+
+## Stats period metadata
+
+`GET /api/stats?days=30` accepts integer days from 1–365, defaults to 30 when omitted, and returns 400 `{ error: string }` for invalid input.
+
+`period: { days, start, end }` uses UTC calendar days, including today, with inclusive start and exclusive end. `comparison.previousPeriod` includes adjacent start/end dates. Existing metrics retain their field names; streaks remain all-history.
+
+The move from a rolling lower bound to calendar days can change make-rate values at release. See [the stats contract](stats-period-contract.md) for examples, tests, and index deployment requirements.

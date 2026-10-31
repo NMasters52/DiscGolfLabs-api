@@ -1,3 +1,8 @@
+import {
+  INVALID_PERIOD_DAYS_MESSAGE,
+  computePeriodWindows,
+  parseStatsDays,
+} from "../stats/period.js";
 import { GameSession } from "../models/GameSessionPuttingCourse.js";
 import mongoose from "mongoose";
 
@@ -126,28 +131,24 @@ export async function getGameSessions(req, res) {
 export async function getGameStats(req, res) {
   try {
     const userId = req.user._id;
-    const days = parseInt(req.query.days) || 30;
-
-    // Calculate time windows for sliding window comparison
-    const now = new Date();
-    const currentPeriodStart = new Date(now);
-    currentPeriodStart.setDate(currentPeriodStart.getDate() - days);
-
-    const previousPeriodStart = new Date(currentPeriodStart);
-    previousPeriodStart.setDate(previousPeriodStart.getDate() - days);
+    const days = parseStatsDays(req.query.days);
+    if (days === null) {
+      return res.status(400).json({ error: INVALID_PERIOD_DAYS_MESSAGE });
+    }
+    const { current, previous } = computePeriodWindows(days);
 
     // Query sessions for current period
     const currentSessions = await GameSession.find({
       user: userId,
-      createdAt: { $gte: currentPeriodStart },
+      createdAt: { $gte: current.start, $lt: current.end },
     }).lean();
 
     // Query sessions for previous period (sliding window)
     const previousSessions = await GameSession.find({
       user: userId,
       createdAt: {
-        $gte: previousPeriodStart,
-        $lt: currentPeriodStart,
+        $gte: previous.start,
+        $lt: previous.end,
       },
     }).lean();
 
@@ -331,6 +332,7 @@ export async function getGameStats(req, res) {
         : null;
 
     res.json({
+      period: { days, start: current.start.toISOString(), end: current.end.toISOString() },
       overall: {
         makeRate: currentStats.makeRate,
         totalPuttsMade,
@@ -347,6 +349,8 @@ export async function getGameStats(req, res) {
           sessions: currentStats.sessions,
         },
         previousPeriod: {
+          start: previous.start.toISOString(),
+          end: previous.end.toISOString(),
           makeRate: previousStats.makeRate,
           sessions: previousStats.sessions,
         },

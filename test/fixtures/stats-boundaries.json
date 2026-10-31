@@ -1,0 +1,205 @@
+{
+  "now": "2026-08-12T16:00:00.000Z",
+  "description": "Run each scenario separately from the core dataset. Merge each row with sessionDefaults; replace userKey/courseKey with temporary test ObjectIds and strip review metadata.",
+  "sessionDefaults": {
+    "courseKey": "practice-course",
+    "gameSlug": "putting-course",
+    "dayNumber": 1,
+    "durationSeconds": 600,
+    "totalPutts": 30,
+    "maxDistanceFt": 35,
+    "madeByDistance": {
+      "10": {
+        "made": 3,
+        "attempted": 5
+      },
+      "15": {
+        "made": 3,
+        "attempted": 5
+      },
+      "20": {
+        "made": 3,
+        "attempted": 5
+      },
+      "25": {
+        "made": 3,
+        "attempted": 5
+      },
+      "30": {
+        "made": 3,
+        "attempted": 5
+      },
+      "35": {
+        "made": 3,
+        "attempted": 5
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "days": 7,
+      "sessions": [
+        {
+          "id": "before-previous",
+          "createdAt": "2026-07-29T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "previous-start",
+          "createdAt": "2026-07-30T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "previous"
+        },
+        {
+          "id": "before-current",
+          "createdAt": "2026-08-05T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "previous"
+        },
+        {
+          "id": "current-start",
+          "createdAt": "2026-08-06T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "current"
+        },
+        {
+          "id": "before-end",
+          "createdAt": "2026-08-12T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "current"
+        },
+        {
+          "id": "end",
+          "createdAt": "2026-08-13T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "after-end",
+          "createdAt": "2026-08-14T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "other-user",
+          "createdAt": "2026-08-06T00:00:00.000Z",
+          "userKey": "other-player",
+          "expectedMembership": "excluded"
+        }
+      ],
+      "expectedCurrentSessions": 2,
+      "expectedPreviousSessions": 2
+    },
+    {
+      "days": 30,
+      "sessions": [
+        {
+          "id": "before-previous",
+          "createdAt": "2026-06-13T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "previous-start",
+          "createdAt": "2026-06-14T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "previous"
+        },
+        {
+          "id": "before-current",
+          "createdAt": "2026-07-13T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "previous"
+        },
+        {
+          "id": "current-start",
+          "createdAt": "2026-07-14T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "current"
+        },
+        {
+          "id": "before-end",
+          "createdAt": "2026-08-12T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "current"
+        },
+        {
+          "id": "end",
+          "createdAt": "2026-08-13T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "after-end",
+          "createdAt": "2026-08-14T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "other-user",
+          "createdAt": "2026-07-14T00:00:00.000Z",
+          "userKey": "other-player",
+          "expectedMembership": "excluded"
+        }
+      ],
+      "expectedCurrentSessions": 2,
+      "expectedPreviousSessions": 2
+    },
+    {
+      "days": 90,
+      "sessions": [
+        {
+          "id": "before-previous",
+          "createdAt": "2026-02-13T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "previous-start",
+          "createdAt": "2026-02-14T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "previous"
+        },
+        {
+          "id": "before-current",
+          "createdAt": "2026-05-14T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "previous"
+        },
+        {
+          "id": "current-start",
+          "createdAt": "2026-05-15T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "current"
+        },
+        {
+          "id": "before-end",
+          "createdAt": "2026-08-12T23:59:59.999Z",
+          "userKey": "player",
+          "expectedMembership": "current"
+        },
+        {
+          "id": "end",
+          "createdAt": "2026-08-13T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "after-end",
+          "createdAt": "2026-08-14T00:00:00.000Z",
+          "userKey": "player",
+          "expectedMembership": "excluded"
+        },
+        {
+          "id": "other-user",
+          "createdAt": "2026-05-15T00:00:00.000Z",
+          "userKey": "other-player",
+          "expectedMembership": "excluded"
+        }
+      ],
+      "expectedCurrentSessions": 2,
+      "expectedPreviousSessions": 2
+    }
+  ]
+}

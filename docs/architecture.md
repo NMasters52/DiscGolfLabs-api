@@ -16,6 +16,7 @@ Single Express app (`src/server.js`) that connects to MongoDB (`src/db.js`) and 
 |---|---|
 | `src/routes/` | thin route definitions, mount middleware, call controllers |
 | `src/controllers/` | business logic per resource |
+| `src/stats/` | pure stats helpers shared by controllers: `days` parameter validation/default and UTC period-window computation (`src/stats/period.js`, contract in `docs/stats-period-contract.md`) |
 | `src/models/` | Mongoose schemas: Course, Enrollment, GameSessionPuttingCourse, User, Waitlist |
 | `src/middleware/` | `requireAuth`, `requireAdmin` |
 | `src/db.js` | mongoose connection |
