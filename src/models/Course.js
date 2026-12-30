@@ -13,6 +13,7 @@ const courseSchema = new mongoose.Schema(
         title: String,
         videoUrl: String,
         description: String,
+        gameSlug: String,
       },
     ],
   },
