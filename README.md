@@ -1,6 +1,6 @@
 # DiscGolfLabs API
 
-Backend for Disc Golf Labs — a disc golf training platform.
+Backend for Disc Golf Labs. A disc golf training platform.
 
 ## Stack
 
