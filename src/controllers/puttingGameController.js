@@ -3,8 +3,12 @@ import {
   computePeriodWindows,
   parseStatsDays,
 } from "../stats/period.js";
+import { Course } from "../models/Course.js";
 import { GameSession } from "../models/GameSessionPuttingCourse.js";
 import mongoose from "mongoose";
+
+const MIN_LADDER_DISTANCE_FT = 10;
+const MAX_LADDER_DISTANCE_FT = 35;
 
 //POST to make game session
 export async function createGameSession(req, res) {
@@ -19,23 +23,84 @@ export async function createGameSession(req, res) {
     madeByDistance,
   } = req.body;
 
-  if (!courseId || !totalPutts || !maxDistanceFt || !madeByDistance) {
+  if (!totalPutts || !maxDistanceFt || !madeByDistance) {
     return res.status(400).json({ error: "Missing required fields" });
   }
 
-  if (maxDistanceFt > 35 || maxDistanceFt < 10) {
+  const hasCourseId =
+    courseId !== undefined && courseId !== null && courseId !== "";
+  const hasDayNumber = dayNumber !== undefined && dayNumber !== null;
+
+  // Course rounds always belong to a specific course day; standalone rounds
+  // carry neither field. Reject half-paired payloads so database and UI
+  // classification can never drift.
+  if (hasCourseId !== hasDayNumber) {
+    return res
+      .status(400)
+      .json({ error: "courseId and dayNumber must be provided together" });
+  }
+
+  if (hasCourseId) {
+    if (!mongoose.Types.ObjectId.isValid(courseId)) {
+      return res.status(400).json({ error: "Invalid courseId" });
+    }
+
+    if (!Number.isInteger(dayNumber) || dayNumber < 1) {
+      return res.status(400).json({ error: "Invalid dayNumber" });
+    }
+
+    const course = await Course.findById(courseId)
+      .select("days.dayNumber")
+      .lean();
+    if (!course) {
+      return res.status(400).json({ error: "Course not found" });
+    }
+
+    const hasMatchingDay =
+      Array.isArray(course.days) &&
+      course.days.some((day) => day.dayNumber === dayNumber);
+    if (!hasMatchingDay) {
+      return res.status(400).json({ error: "Invalid dayNumber for course" });
+    }
+  }
+
+  if (
+    maxDistanceFt > MAX_LADDER_DISTANCE_FT ||
+    maxDistanceFt < MIN_LADDER_DISTANCE_FT
+  ) {
     return res.status(400).json({ error: "Invalid distance range" });
   }
 
-  const isValidStructure = Object.values(madeByDistance).every(
-    (stats) =>
-      stats &&
-      typeof stats.made === "number" &&
-      typeof stats.attempted === "number" &&
-      stats.made >= 0 &&
-      stats.attempted >= 0 &&
-      stats.made <= stats.attempted,
-  );
+  const isPlainObject =
+    typeof madeByDistance === "object" &&
+    madeByDistance !== null &&
+    !Array.isArray(madeByDistance);
+
+  const entries = isPlainObject ? Object.entries(madeByDistance) : [];
+
+  const isValidStructure =
+    isPlainObject &&
+    entries.length > 0 &&
+    entries.every(([distanceKey, stats]) => {
+      if (!/^\d+$/.test(distanceKey)) return false;
+      const distance = Number(distanceKey);
+      if (
+        distance < MIN_LADDER_DISTANCE_FT ||
+        distance > MAX_LADDER_DISTANCE_FT
+      ) {
+        return false;
+      }
+      return (
+        stats &&
+        typeof stats.made === "number" &&
+        Number.isInteger(stats.made) &&
+        typeof stats.attempted === "number" &&
+        Number.isInteger(stats.attempted) &&
+        stats.made >= 0 &&
+        stats.attempted >= 0 &&
+        stats.made <= stats.attempted
+      );
+    });
 
   if (!isValidStructure) {
     return res.status(400).json({
@@ -47,8 +112,8 @@ export async function createGameSession(req, res) {
     user: req.user._id,
     gameSlug,
 
-    course: courseId || undefined,
-    dayNumber: dayNumber || undefined,
+    course: hasCourseId ? courseId : undefined,
+    dayNumber: hasDayNumber ? dayNumber : undefined,
 
     durationSeconds,
     totalPutts,
@@ -70,6 +135,9 @@ export async function getGameSessions(req, res) {
   };
 
   if (courseId) {
+    if (!mongoose.Types.ObjectId.isValid(courseId)) {
+      return res.status(400).json({ error: "Invalid courseId" });
+    }
     query.course = new mongoose.Types.ObjectId(courseId);
   }
 
@@ -108,7 +176,8 @@ export async function getGameSessions(req, res) {
 
     return {
       id: session._id,
-      dayNumber: session.dayNumber,
+      courseId: session.course ? String(session.course) : null,
+      dayNumber: session.dayNumber ?? null,
       maxDistanceFt: session.maxDistanceFt,
       durationSeconds: session.durationSeconds,
       createdAt: session.createdAt,

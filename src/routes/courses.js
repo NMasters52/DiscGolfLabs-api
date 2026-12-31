@@ -42,6 +42,7 @@ router.get("/courses/:slug", async (req, res) => {
       dayNumber: day.dayNumber,
       title: day.title,
       description: day.description,
+      gameSlug: day.gameSlug ?? null,
     }));
 
     return res.status(200).json({
