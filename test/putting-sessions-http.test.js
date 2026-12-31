@@ -13,7 +13,7 @@ import {
 } from "../src/controllers/puttingGameController.js";
 import coursesRouter from "../src/routes/courses.js";
 
-const GAME_SLUG = "putting-ladder-v1";
+const GAME_SLUG = "c1-step-back-v1";
 const playerId = new mongoose.Types.ObjectId();
 const otherPlayerId = new mongoose.Types.ObjectId();
 const phantomCourseId = new mongoose.Types.ObjectId();
