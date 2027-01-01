@@ -6,6 +6,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import {
   CARLITO_EMAIL,
   CARLITO_FIRST_NAME,
+  CARLITO_GAME_SLUG,
   CARLITO_PUBLIC_METADATA,
   CarlitoError,
   classifyClerkMatches,
@@ -16,6 +17,7 @@ import {
 import { User } from "../src/models/User.js";
 import { Enrollment } from "../src/models/Enrollment.js";
 import { Course } from "../src/models/Course.js";
+import { GameSession } from "../src/models/GameSessionPuttingCourse.js";
 
 /* ---------- pure argument/safety helpers ---------- */
 
@@ -127,6 +129,7 @@ beforeEach(async () => {
     User,
     Enrollment,
     Course,
+    GameSession,
     secretKey: "sk_test_fake",
   });
 });
@@ -300,4 +303,54 @@ test("reset only touches enrollment — user and other users' data untouched", a
   const other = await Enrollment.findById(otherEnrollment._id).lean();
   assert.equal(other.currentDay, 5, "another user's progress untouched");
   assert.equal(other.status, "active");
+});
+
+test("seedStats upserts repeatable c1-step-back-v1 sessions for Carlito only", async () => {
+  await tools.setup();
+  const otherUser = await User.create({
+    clerkUserId: "user_other_stats",
+    email: "other@example.com",
+  });
+  await GameSession.create({
+    user: otherUser._id,
+    gameSlug: CARLITO_GAME_SLUG,
+    totalPutts: 30,
+    maxDistanceFt: 35,
+    madeByDistance: { 10: { made: 5, attempted: 5 } },
+  });
+
+  const first = await tools.seedStats();
+  assert.equal(first.sessions, 12);
+  assert.equal(first.totalAttempts, 720);
+
+  // Re-running is idempotent (same fixed _ids updated in place, no duplicates).
+  await tools.seedStats();
+
+  const carlito = await User.findOne({ email: CARLITO_EMAIL }).lean();
+  const carlitoSessions = await GameSession.find({ user: carlito._id }).lean();
+  assert.equal(carlitoSessions.length, 12);
+  assert.ok(
+    carlitoSessions.every((s) => s.gameSlug === CARLITO_GAME_SLUG),
+    `all seeded Carlito sessions must use gameSlug "${CARLITO_GAME_SLUG}" so /api/games/${CARLITO_GAME_SLUG}/sessions returns them`,
+  );
+
+  // No seeded session sits in the future, and two sessions share a UTC day
+  // (30 min apart around 12:00 UTC) to exercise same-day streak deduplication.
+  const nowMs = Date.now();
+  const utcDays = new Set(
+    carlitoSessions.map((s) => new Date(s.createdAt).toISOString().slice(0, 10)),
+  );
+  assert.ok(
+    carlitoSessions.every((s) => new Date(s.createdAt).getTime() <= nowMs),
+    "seeded Carlito sessions must not be in the future",
+  );
+  assert.equal(
+    utcDays.size,
+    11,
+    "12 sessions across 11 distinct days so same-day deduplication is exercised",
+  );
+
+  // Other user's session is untouched.
+  const otherSessions = await GameSession.find({ user: otherUser._id }).lean();
+  assert.equal(otherSessions.length, 1);
 });

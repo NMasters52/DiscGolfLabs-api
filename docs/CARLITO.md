@@ -31,6 +31,7 @@ npm run carlito day 3        # set progress to "on day 3" (1..totalDays)
 npm run carlito completed    # all days complete (currentDay = totalDays + 1)
 npm run carlito unpaid       # enrollment status -> refunded (simulated)
 npm run carlito reset        # back to active day 1 — the reproduction starting point
+npm run carlito seed-stats   # upsert 12 repeatable c1-step-back-v1 sessions (720 putts)
 ```
 
 `setup` preserves progress on an existing active enrollment. Use `reset` to
@@ -59,6 +60,24 @@ means `currentDay > totalDays` (e.g. 6 of 5).
 Tests (`node --test test/carlito.test.js`) cover the argument validation and
 safety refusals entirely against an in-memory Clerk client and
 `mongodb-memory-server` — they never touch real accounts.
+
+## Adding new Carlito seed data or commands
+
+When extending `scripts/carlito.mjs` to seed new features or states for QA:
+
+1. **Match the live query contract (especially slugs).**
+   - Course slug is `"putting-course"`.
+   - Putting Ladder game sessions **must** use `gameSlug: CARLITO_GAME_SLUG` (`"c1-step-back-v1"`), matching `scripts/seedCourse.js` and frontend `PUTTING_LADDER_GAME_SLUG`. `GET /api/games/:gameSlug/sessions` filters strictly by `gameSlug`; seeding sessions under `"putting-course"` makes them invisible on `/app/my-stats`, `/app/practice`, and lesson-day progress views.
+   - Check the controller query filters and model schema before writing seed records so seeded docs match what the frontend actually fetches.
+2. **Scope every mutation strictly to Carlito.**
+   - Resolve the Clerk user through `findCarlitoUser()` (exact email **and** `publicMetadata` test marker) and scope every Mongo write by `user: mongoUser._id`.
+3. **Make seeds idempotent and non-destructive.**
+   - Upsert using fixed deterministic ObjectIds (for example `seed-stats` uses `6a0000000000000000000001`–`0012` with `updateOne({ _id, user: mongoUser._id }, ..., { upsert: true })`) so re-running updates existing seed docs in place without duplicating records or wiping sessions recorded manually during QA.
+   - Reserve a new hex prefix if adding a separate seed fixture set so ObjectIds cannot collide with `seed-stats`.
+4. **Keep `createCarlitoTools()` injectable and covered by tests.**
+   - Inject any new Mongoose model via `createCarlitoTools({ ... })` rather than importing it inside tool methods, add coverage in `test/carlito.test.js`, and verify with `node --test test/carlito.test.js`.
+5. **Preserve the safety model and CLI docs.**
+   - Enforce `assertTestSecretKey()` (`sk_test_` only), keep output sanitized (no keys or full IDs), avoid Stripe calls, and update `printUsage()` plus this document whenever adding a subcommand.
 
 ## Environment
 

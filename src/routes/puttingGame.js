@@ -1,4 +1,5 @@
 import { requireAuth } from "../middleware/requireAuth.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 import {
   createGameSession,
   getGameSessions,
@@ -6,12 +7,26 @@ import {
 } from "../controllers/puttingGameController.js";
 import express from "express";
 
-const router = express.Router();
+export function createPuttingGameRouter({
+  requireAuth: authMiddleware = requireAuth,
+} = {}) {
+  const router = express.Router();
 
-router.post("/games/:gameSlug/session", requireAuth, createGameSession);
+  router.post(
+    "/games/:gameSlug/session",
+    authMiddleware,
+    asyncHandler(createGameSession),
+  );
 
-router.get("/games/:gameSlug/sessions", requireAuth, getGameSessions);
+  router.get(
+    "/games/:gameSlug/sessions",
+    authMiddleware,
+    asyncHandler(getGameSessions),
+  );
 
-router.get("/stats", requireAuth, getGameStats);
+  router.get("/stats", authMiddleware, asyncHandler(getGameStats));
 
-export default router;
+  return router;
+}
+
+export default createPuttingGameRouter();

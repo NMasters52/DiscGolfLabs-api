@@ -7,18 +7,25 @@ import {
 import { requireAuth } from "../middleware/requireAuth.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 
-const router = express.Router();
+export function createWaitlistRouter({
+  requireAuth: authMiddleware = requireAuth,
+  requireAdmin: adminMiddleware = requireAdmin,
+} = {}) {
+  const router = express.Router();
 
-// Public endpoints
-router.post("/waitlist/join", joinWaitlistController);
-router.get("/waitlist/count", getWaitlistCountController);
+  // Public endpoints
+  router.post("/waitlist/join", joinWaitlistController);
+  router.get("/waitlist/count", getWaitlistCountController);
 
-// Admin-only endpoint - requires authentication + admin email
-router.get(
-  "/waitlist/export",
-  requireAuth,
-  requireAdmin,
-  exportWaitlistController,
-);
+  // Admin-only endpoint - requires authentication + admin email
+  router.get(
+    "/waitlist/export",
+    authMiddleware,
+    adminMiddleware,
+    exportWaitlistController,
+  );
 
-export default router;
+  return router;
+}
+
+export default createWaitlistRouter();
