@@ -13,7 +13,7 @@ router.post("/checkout", requireAuth, async (req, res) => {
     const { clerkUserId } = req.auth;
     const { courseSlug } = req.body;
 
-    const user = await User.findOne({ clerkUserId });
+    const user = req.user;
     const course = await Course.findOne({ slug: courseSlug });
 
     if (!course) {
@@ -24,7 +24,7 @@ router.post("/checkout", requireAuth, async (req, res) => {
 
     if (!stripeCustomerId) {
       const customer = await stripe.customers.create({
-        email: user.email,
+        email: user.email || undefined,
         metadata: {
           userId: user._id.toString(),
           clerkUserId: clerkUserId,

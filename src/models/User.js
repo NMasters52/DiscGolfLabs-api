@@ -4,7 +4,7 @@ const userSchema = new mongoose.Schema(
   {
     clerkUserId: {
       type: String,
-      requrired: true,
+      required: true,
       unique: true,
       index: true,
     },
