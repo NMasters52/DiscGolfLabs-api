@@ -38,6 +38,7 @@ See [docs/ENV.md](docs/ENV.md) for required environment variables.
 - [Data Models](docs/DATA_MODELS.md)
 - [Authentication](docs/auth.md)
 - [Environment Variables](docs/ENV.md)
+- [Carlito Dev Test Account](docs/CARLITO.md)
 
 ## Project Structure
 
