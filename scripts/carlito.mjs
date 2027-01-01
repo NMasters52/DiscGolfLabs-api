@@ -21,6 +21,7 @@
  *   completed          set currentDay = totalDays + 1 (all days complete)
  *   unpaid             set enrollment status = refunded (no Stripe transaction)
  *   reset              status = active, currentDay = 1 (fresh course start)
+ *   seed-stats         upsert a rich, deterministic putting history for stats QA
  */
 
 import path from "node:path";
@@ -40,6 +41,71 @@ export const CARLITO_PUBLIC_METADATA = Object.freeze({
   testAccountName: "carlito",
 });
 export const COURSE_SLUG = "putting-course";
+/**
+ * Putting Ladder gameSlug queried by GET /api/games/:gameSlug/sessions
+ * (matches scripts/seedCourse.js and frontend PUTTING_LADDER_GAME_SLUG).
+ * Distinct from COURSE_SLUG ("putting-course").
+ */
+export const CARLITO_GAME_SLUG = "c1-step-back-v1";
+
+const STATS_SESSIONS = [
+  // day offset, duration, six distance counts (10, 15, 20, 25, 30, 35 ft)
+  [-35, 690, [[9,10],[8,10],[7,10],[6,10],[5,10],[4,10]]],
+  [-28, 840, [[10,10],[8,10],[7,10],[6,10],[5,10],[4,10]]],
+  [-21, 760, [[10,10],[9,10],[7,10],[7,10],[6,10],[4,10]]],
+  [-14, 920, [[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]]],
+  [-10, 630, [[9,10],[8,10],[8,10],[6,10],[6,10],[5,10]]],
+  // Two sessions on day -7 exercise same-day streak de-duplication.
+  [-7, 870, [[10,10],[9,10],[8,10],[8,10],[6,10],[5,10]]],
+  [-7, 540, [[9,10],[8,10],[7,10],[6,10],[5,10],[4,10]]],
+  [-4, 810, [[10,10],[9,10],[8,10],[8,10],[7,10],[5,10]]],
+  [-3, 720, [[10,10],[9,10],[9,10],[8,10],[7,10],[5,10]]],
+  [-2, 990, [[10,10],[10,10],[8,10],[8,10],[7,10],[6,10]]],
+  [-1, 660, [[10,10],[9,10],[9,10],[8,10],[7,10],[6,10]]],
+  [0, 780, [[10,10],[10,10],[9,10],[8,10],[8,10],[6,10]]],
+];
+
+function statsSessionData(now = new Date()) {
+  const distances = [10, 15, 20, 25, 30, 35];
+  const anchorNoonUtc = new Date(now);
+  anchorNoonUtc.setUTCHours(12, 0, 0, 0);
+  const seenOffsets = new Map();
+
+  return STATS_SESSIONS.map(([dayOffset, durationSeconds, counts], index) => {
+    const duplicateCount = seenOffsets.get(dayOffset) ?? 0;
+    seenOffsets.set(dayOffset, duplicateCount + 1);
+
+    let createdAt;
+    if (dayOffset === 0) {
+      // Anchor today's session slightly in the past so seeding never produces
+      // a future timestamp regardless of local time zone or time of day.
+      createdAt = new Date(now.getTime() - (5 + duplicateCount * 30) * 60_000);
+    } else {
+      // 12:00 UTC and 12:30 UTC land on the same local calendar day across
+      // standard time zones (UTC-12..UTC+14), exercising same-day dedupe.
+      createdAt = new Date(anchorNoonUtc);
+      createdAt.setUTCDate(createdAt.getUTCDate() + dayOffset);
+      createdAt.setUTCMinutes(duplicateCount * 30);
+    }
+
+    const madeByDistance = Object.fromEntries(
+      distances.map((distance, distanceIndex) => [
+        String(distance),
+        { made: counts[distanceIndex][0], attempted: counts[distanceIndex][1] },
+      ]),
+    );
+    return {
+      _id: `6a000000000000000000${String(index + 1).padStart(4, "0")}`,
+      gameSlug: CARLITO_GAME_SLUG,
+      durationSeconds,
+      totalPutts: counts.reduce((sum, [_, attempted]) => sum + attempted, 0),
+      maxDistanceFt: 35,
+      madeByDistance,
+      createdAt,
+      updatedAt: createdAt,
+    };
+  });
+}
 
 export class CarlitoError extends Error {
   constructor(reason, message) {
@@ -142,6 +208,7 @@ export function createCarlitoTools({
   User,
   Enrollment,
   Course,
+  GameSession,
   secretKey,
 }) {
   async function findCarlitoUser() {
@@ -330,6 +397,25 @@ export function createCarlitoTools({
       await s.enrollment.save();
       return { enrollmentStatus: "active", currentDay: 1 };
     },
+
+    /** Upsert only this command's fixed session ids for Carlito stats QA. */
+    async seedStats() {
+      const clerkUser = await findCarlitoUser();
+      const mongoUser = await User.findOne({ clerkUserId: clerkUser.id });
+      if (!mongoUser) {
+        throw new CarlitoError("user_missing", "Carlito has no Mongo user — run `carlito setup` first.");
+      }
+      const sessions = statsSessionData();
+      for (const session of sessions) {
+        const { _id, ...fields } = session;
+        await GameSession.updateOne(
+          { _id, user: mongoUser._id },
+          { $set: { ...fields, user: mongoUser._id } },
+          { upsert: true, timestamps: false },
+        );
+      }
+      return { sessions: sessions.length, totalAttempts: sessions.reduce((n, s) => n + s.totalPutts, 0) };
+    },
   };
 }
 
@@ -343,6 +429,7 @@ Commands:
   completed    mark every course day complete
   unpaid       flip enrollment to refunded (simulated — no Stripe)
   reset        reset progress to active day 1 (keeps account + sessions)`);
+  console.log("  seed-stats   upsert repeatable stats history (keeps other sessions)");
 }
 
 async function runCli() {
@@ -365,6 +452,7 @@ async function runCli() {
   const { User } = await import("../src/models/User.js");
   const { Enrollment } = await import("../src/models/Enrollment.js");
   const { Course } = await import("../src/models/Course.js");
+  const { GameSession } = await import("../src/models/GameSessionPuttingCourse.js");
   const mongoose = (await import("mongoose")).default;
 
   const tools = createCarlitoTools({
@@ -372,6 +460,7 @@ async function runCli() {
     User,
     Enrollment,
     Course,
+    GameSession,
     secretKey: process.env.CLERK_SECRET_KEY,
   });
 
@@ -419,6 +508,11 @@ async function runCli() {
         console.log(
           `✅ Reset: enrollment ${r.enrollmentStatus}, on day ${r.currentDay}. Sessions and personal data untouched.`,
         );
+        break;
+      }
+      case "seed-stats": {
+        const r = await tools.seedStats();
+        console.log(`✅ Seeded ${r.sessions} Carlito putting sessions (${r.totalAttempts} attempts).`);
         break;
       }
       default:
