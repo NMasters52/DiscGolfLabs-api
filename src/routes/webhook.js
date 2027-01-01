@@ -2,13 +2,14 @@
 import express from "express";
 import Stripe from "stripe";
 import { Enrollment } from "../models/Enrollment.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const router = express.Router();
 
 router.post(
   "/",
   express.raw({ type: "application/json" }), // Stripe needs raw body
-  async (req, res) => {
+  asyncHandler(async (req, res) => {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const sig = req.headers["stripe-signature"];
 
@@ -50,7 +51,7 @@ router.post(
     }
 
     res.json({ received: true });
-  },
+  }),
 );
 
 export default router;

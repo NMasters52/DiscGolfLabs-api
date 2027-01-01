@@ -9,6 +9,8 @@ import enrollmentRoutes from "./routes/enrollment.js";
 import coursesRoutes from "./routes/courses.js";
 import puttingGameRoutes from "./routes/puttingGame.js";
 import waitlistRoutes from "./routes/waitlist.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+import { User } from "./models/User.js";
 
 const app = express();
 
@@ -33,9 +35,12 @@ app.get("/health", (req, res) => {
   res.json({ ok: true });
 });
 
-connectDB();
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 8000;
+
+await connectDB();
+await User.init();
 
 app.listen(PORT, "127.0.0.1", () => {
   console.log(`API running on http://127.0.0.1:${PORT}`);
